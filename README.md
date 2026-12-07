@@ -1,14 +1,17 @@
-# 社交机器人检测跨域方法复现：AdaBot & BotTrans
+﻿# 社交机器人检测跨域方法复现：AdaBot、BotTrans 与两个自建实验
 
-本仓库记录两篇跨域社交机器人检测论文的**复现脚本、实验配置与结果**。
+本仓库记录两篇跨域社交机器人检测论文的**复现脚本、实验配置与结果**，
+以及在此基础上设计的**两个自建实验**（跨时间迁移验证、单模态消融）。
 原始模型代码来自作者开源仓库，本仓库只包含：复现所需的驱动脚本、数据预处理/解析脚本、改动说明与实验结果。
 
-| 论文 | 会议 | 复现设置 | 主要结果 | 状态 |
+| 工作 | 类型 | 设置 | 主要结果 | 状态 |
 |---|---|---|---|---|
-| **AdaBot**: Adaptive Social Bot Detection through Bridging the Feature Bias Between Source and Target Users | ICMR 2025 | 社区间 5→6（5 次重复）；跨数据集 Cresci-15→TwiBot-20 | 准确率 **74.09 ± 0.22**（原文 74.8 ± 0.4）；跨数据集四项指标与原文差距 ≤1.5pp | ✅ 复现成立 |
-| **BotTrans**: A Multi-source Graph Domain Adaptation Approach for Social Bot Detection | ECML-PKDD 2025 | 10 个目标域 × 其余 9 域作源，50 epoch | 平均 **F1 0.723 / AUC 0.779**；9 域正常（AUC 0.74–0.91），域 6 失败（0.538） | ✅ 基本成立（域 6 为数据问题） |
+| **AdaBot**: Adaptive Social Bot Detection through Bridging the Feature Bias Between Source and Target Users | ICMR 2025 复现 | 社区间 5→6（5 次重复）；跨数据集 Cresci-15→TwiBot-20 | 准确率 **74.09 ± 0.22**（原文 74.8 ± 0.4）；跨数据集四项指标与原文差距 ≤1.5pp | ✅ 复现成立 |
+| **BotTrans**: A Multi-source Graph Domain Adaptation Approach for Social Bot Detection | ECML-PKDD 2025 复现 | 10 个目标域 × 其余 9 域作源，50 epoch | 平均 **F1 0.723 / AUC 0.779**；9 域正常（AUC 0.74–0.91），域 6 失败（0.538） | ✅ 基本成立（域 6 为数据问题） |
+| **实验一：动态性验证** | 自建 | 7 种模型 × 4 组设定（Cresci-2015 ↔ TwiBot-20，含"去时间"对照） | 七模型平均 AUC **0.864 → 0.622**（−24.2 点）；反向迁移 0.468（低于随机） | ✅ 见 `exp1_dynamicity/` |
+| **实验二：模态消融** | 自建 | 7 个模态条件 × 2 种骨干 × 归纳/传导两种评估 | 文本跨时 **−45.7 点**（0.399，跌破随机）；元数据 −9.4 点；全模态 0.588 **不如**单用元数据 0.724 | ✅ 见 `exp2_modality/` |
 
-> 注意：两个仓库的**数据均不随本仓库分发**（体积与版权原因），获取方式见第 3 节。
+> 注意：三个数据集的**原始数据均不随本仓库分发**（体积与版权原因），获取方式见第 3 节。
 
 ---
 
@@ -48,6 +51,15 @@ pip install -r requirements.txt
 │   ├── scripts/        # 全量扫描、结果解析、案例分析脚本
 │   ├── patches/        # 相对原仓库的改动说明
 │   └── results/        # 10 域结果 CSV、柱状图、日志
+├── exp1_dynamicity/    # ★ 自建实验一：跨时间迁移验证
+│   ├── scripts/        # 7 模型 × 4 设定、AdaBot 四设定、统计与作图
+│   ├── results/        # CSV 与图
+│   └── README.md       # 复现步骤与预期数字
+├── exp2_modality/      # ★ 自建实验二：单模态消融
+│   ├── scripts/        # 7 条件、两种骨干、维度对照、统计与作图
+│   ├── results/        # CSV 与图
+│   └── README.md       # 复现步骤与预期数字
+├── data/               # 数据放置处（不随仓库分发，见 data/README.md）
 ├── requirements.txt
 └── README.md
 ```
@@ -153,7 +165,58 @@ pip install -r requirements.txt
 
 ---
 
-## 8. 声明
+## 8. 两个自建实验（一键复现）
+
+两个实验共用同一套数据（`data/C_15`、`data/T_20`），放在 `exp1_dynamicity/` 与 `exp2_modality/` 下，
+各自有独立的 README，内含逐条命令与**预期数字**（可用于自检）。
+
+### 8.1 实验一：跨时间迁移中的动态性验证
+
+**核心问题**：2015 年训练的检测器，在 2020 年还管用吗？
+
+```bash
+cd exp1_dynamicity
+python scripts/exp_models4.py       # 7 模型 × 4 设定，约 5 分钟
+python scripts/exp_adabot4.py       # AdaBot 两版 × 4 设定，约 48 分钟
+python scripts/stats_ada4.py        # 统计与作图，秒级
+```
+
+**关键结果**：
+
+| 设定 | 七模型平均 AUC | AdaBot 完整版 |
+|---|---|---|
+| 对照 2 混合随机（去时间） | 0.930 | 0.922 |
+| 对照 1 T20 内部（同分布） | 0.864 | 0.878 |
+| 主实验 C15→T20（跨时） | **0.622** | 0.720 |
+| 对照 3 T20→C15（反向） | **0.468** | 0.969 |
+
+### 8.2 实验二：漂移作用在哪个模态上
+
+**核心问题**：跨域崩塌，崩在哪一类信息上？
+
+```bash
+cd exp2_modality
+python scripts/exp_ablation.py           # 7 条件（骨干 A），约 35 秒
+python scripts/exp_ablation_adabot.py    # 7 条件（骨干 B：AdaBot 编码器），约 47 秒
+python scripts/exp_ablation_inductive.py # 域内归纳式评估，约 33 秒
+python scripts/exp_dim_control.py        # 维度对照，约 27 秒
+```
+
+**关键结果**（跨时 AUC，骨干 A）：
+
+| 条件 | 域内 | 跨时 | 降幅 |
+|---|---|---|---|
+| 元数据 M | 0.818 | **0.724** | −9.4 点 |
+| 文本 T | 0.857 | **0.399** | −45.7 点 |
+| 结构 S | 0.727 | 0.463 | −26.4 点 |
+| 全模态 ALL | **0.918** | 0.588 | −33.0 点 |
+
+**全模态（0.588）反而不如单用元数据（0.724）** —— 跨域时多模态融合是负迁移。
+
+---
+
+## 9. 声明
 
 - 模型与数据集版权归原作者；本仓库仅包含复现脚本与结果，改动清单见各 `patches/` 目录。
 - 若用于论文引用，请引用原论文，而非本仓库。
+

@@ -1,5 +1,6 @@
-# ---- 数据与模型（体积大，不纳入版本控制）----
-data/
+﻿# ---- 数据与模型（体积大，不纳入版本控制）----
+data/*
+!data/README.md
 Pre_Data/
 *.zip
 *.pt
@@ -32,3 +33,4 @@ _tmp/
 .DS_Store
 Thumbs.db
 desktop.ini
+
