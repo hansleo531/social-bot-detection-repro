@@ -27,7 +27,7 @@
 
 ## 2. 环境
 
-与实验一相同，见 `../requirements.txt`。
+见仓库根目录 `../requirements.txt`。
 
 ---
 
