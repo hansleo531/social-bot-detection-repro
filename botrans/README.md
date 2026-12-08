@@ -105,6 +105,17 @@ data/
 
 ## 三、运行方式
 
+> **路径约定**：`scripts/` 下的数据探查与案例脚本（`check_data.py`、`explore_domains.py`、
+> `make_cases2.py`、`enrich_cases2.py`、`separability.py`）默认在 **BotTrans 仓库根目录**执行，
+> 读取 `data/{域}/raw/` 与 `data/{域}/processed/`。若数据在别处，用环境变量指定：
+>
+> ```powershell
+> $env:BOTRANS_ROOT = '..\BotTrans'
+> ```
+>
+> `sweep.py` 直接调用当前 Python 解释器（`sys.executable`），不再写死某个虚拟环境路径。
+
+
 ```bash
 # 单个目标域
 python -u train.py --src_name 0,1,2,3,4,5,7,8,9 --tgt_name 6 --cuda 0 --epoch 50 --repeat 1

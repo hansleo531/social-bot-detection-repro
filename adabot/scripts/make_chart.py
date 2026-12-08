@@ -1,13 +1,17 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """从 full_run_com5to6.log 解析 5 次重复的测试曲线并绘图"""
+import os
+# 运行目录：默认当前目录（把本脚本放到 AdaBot 仓库根目录下运行）
+# 也可用环境变量指定，例如（PowerShell）$env:ADABOT_ROOT='..\AdaBot'
+_ROOT = os.environ.get("ADABOT_ROOT", ".")
 import re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
-LOG = r"D:\adabot\full_run_com5to6.log"
-OUT = r"D:\adabot\fig_curve.png"
+LOG = os.path.join(_ROOT, "full_run_com5to6.log")
+OUT = os.path.join(_ROOT, "fig_curve.png")
 
 # 中文字体
 for name in ["Microsoft YaHei", "SimHei", "DengXian"]:

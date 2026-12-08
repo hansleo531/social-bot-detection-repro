@@ -114,6 +114,24 @@ pip install -r requirements.txt
 
 ---
 
+### 4.3 路径约定
+
+仓库内所有脚本都不写死本机绝对路径，数据位置一律通过环境变量指定：
+
+| 变量 | 作用 | 默认 |
+|---|---|---|
+| `BOT_DATA_ROOT` | 实验数据（`C_15/`、`T_20/`）所在目录 | `<仓库>/data` |
+| `ADABOT_ROOT` | AdaBot 仓库根目录（辅助脚本读写日志与图片） | 当前工作目录 |
+| `BOTRANS_ROOT` | BotTrans 仓库根目录（辅助脚本读写 `data/`） | 当前工作目录 |
+
+```powershell
+$env:BOT_DATA_ROOT = 'D:\your\path\Pre_Data'
+$env:ADABOT_ROOT   = 'D:\your\path\AdaBot'
+$env:BOTRANS_ROOT  = 'D:\your\path\BotTrans'
+```
+
+---
+
 ## 5. 评估指标
 
 | 论文 | 指标 | 说明 |
@@ -208,5 +226,6 @@ python scripts/exp_dim_control.py        # 维度对照，约 27 秒
 
 - 模型与数据集版权归原作者；本仓库仅包含复现脚本与结果，改动清单见各 `patches/` 目录。
 - 若用于论文引用，请引用原论文，而非本仓库。
+
 
 

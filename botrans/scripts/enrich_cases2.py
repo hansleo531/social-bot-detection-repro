@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
 """生成带派生指标的案例表（供 Word 使用）"""
+import os
+# 运行目录：默认当前目录（把本脚本放到 BotTrans 仓库根目录下运行）
+# 也可用环境变量指定，例如（PowerShell）$env:BOTRANS_ROOT='..\BotTrans'
+_ROOT = os.environ.get("BOTRANS_ROOT", ".")
 import numpy as np
 import pandas as pd
 
@@ -17,9 +21,9 @@ def snowflake_dt(uid):
 
 
 def build(d, csv):
-    feat = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_raw_feat.csv")
-    nodes = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_nodes.csv")
-    edges = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_edges_new.csv")
+    feat = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_raw_feat.csv" % d))
+    nodes = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_nodes.csv" % d))
+    edges = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_edges_new.csv" % d))
     df = feat.merge(nodes, on="id", how="inner").set_index("id")
 
     out_deg = edges["source"].value_counts()
@@ -74,10 +78,10 @@ def build(d, csv):
             "t_pct": round(float(a.tweets_pct)),
         })
     out = pd.DataFrame(rows)
-    out.to_csv(rf"D:\botrans\cases_enriched_{d}.csv", index=False, encoding="utf-8")
+    out.to_csv(os.path.join(_ROOT, "cases_enriched_%d.csv" % d), index=False, encoding="utf-8")
     print(out.to_string(index=False))
     return out
 
 
-build(0, r"D:\botrans\cases_0.csv")
-build(6, r"D:\botrans\cases_6.csv")
+build(0, os.path.join(_ROOT, "cases_0.csv"))
+build(6, os.path.join(_ROOT, "cases_6.csv"))

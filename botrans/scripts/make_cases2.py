@@ -1,5 +1,9 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """域 0 / 域 6 案例筛选（修正版）"""
+import os
+# 运行目录：默认当前目录（把本脚本放到 BotTrans 仓库根目录下运行）
+# 也可用环境变量指定，例如（PowerShell）$env:BOTRANS_ROOT='..\BotTrans'
+_ROOT = os.environ.get("BOTRANS_ROOT", ".")
 import pandas as pd
 
 FEAT = ["followers_count", "following_count", "active_days", "name_len",
@@ -7,9 +11,9 @@ FEAT = ["followers_count", "following_count", "active_days", "name_len",
 
 
 def load(d):
-    feat = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_raw_feat.csv")
-    nodes = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_nodes.csv")
-    edges = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_edges_new.csv")
+    feat = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_raw_feat.csv" % d))
+    nodes = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_nodes.csv" % d))
+    edges = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_edges_new.csv" % d))
     df = feat.merge(nodes, on="id", how="inner")
     deg = pd.concat([edges["source"], edges["target"]]).value_counts()
     df["degree"] = df["id"].map(deg).fillna(0).astype(int)
@@ -54,7 +58,7 @@ def cases_for(d):
 
 for d in (0, 6):
     out, df = cases_for(d)
-    out.to_csv(rf"D:\botrans\cases_{d}.csv", index=False, encoding="utf-8")
+    out.to_csv(os.path.join(_ROOT, "cases_%d.csv" % d), index=False, encoding="utf-8")
     print(f"=== domain {d} ===")
     print(out[["类型", "id", "followers_count", "following_count", "tweet_count",
                "active_days", "listed_count", "verified", "degree", "label"]].to_string(index=False))

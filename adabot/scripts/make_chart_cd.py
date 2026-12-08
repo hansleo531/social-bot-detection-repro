@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
 """跨数据集实验（C_15 → T_20）曲线图"""
+import os
+# 运行目录：默认当前目录（把本脚本放到 AdaBot 仓库根目录下运行）
+# 也可用环境变量指定，例如（PowerShell）$env:ADABOT_ROOT='..\AdaBot'
+_ROOT = os.environ.get("ADABOT_ROOT", ".")
 import re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
-path = r"D:\adabot\cross_dataset.log"
+path = os.path.join(_ROOT, "cross_dataset.log")
 with open(path, "rb") as f:
     head = f.read(4)
 enc = "utf-16" if head[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
@@ -76,6 +80,6 @@ for ax in axes:
     ax.spines["right"].set_visible(False)
 
 fig.tight_layout()
-out = r"D:\adabot\fig_cross_dataset.png"
+out = os.path.join(_ROOT, "fig_cross_dataset.png")
 fig.savefig(out)
 print("saved", out)

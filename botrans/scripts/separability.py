@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
 """域 0 / 域 6：特征可分性 + 典型案例筛选"""
+import os
+# 运行目录：默认当前目录（把本脚本放到 BotTrans 仓库根目录下运行）
+# 也可用环境变量指定，例如（PowerShell）$env:BOTRANS_ROOT='..\BotTrans'
+_ROOT = os.environ.get("BOTRANS_ROOT", ".")
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -12,8 +16,8 @@ FEAT = ["followers_count", "following_count", "active_days", "name_len",
 
 
 def load(d):
-    feat = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_raw_feat.csv")
-    nodes = pd.read_csv(rf"D:\botrans\data\{d}\raw\group{d}_nodes.csv")
+    feat = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_raw_feat.csv" % d))
+    nodes = pd.read_csv(os.path.join(_ROOT, "data", str(d), "raw", "group%d_nodes.csv" % d))
     return feat.merge(nodes, on="id", how="inner")
 
 

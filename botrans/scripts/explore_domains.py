@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """域 0 / 域 6 画像与典型案例探索"""
+import os
+# 运行目录：默认当前目录（把本脚本放到 BotTrans 仓库根目录下运行）
+# 也可用环境变量指定，例如（PowerShell）$env:BOTRANS_ROOT='..\BotTrans'
+_ROOT = os.environ.get("BOTRANS_ROOT", ".")
 import numpy as np
 import pandas as pd
 
-BASE = r"D:\botrans\data\{d}\raw\group{d}_raw_feat.csv"
-NODES = r"D:\botrans\data\{d}\raw\group{d}_nodes.csv"
-EDGES = r"D:\botrans\data\{d}\raw\group{d}_edges_new.csv"
+BASE = os.path.join(_ROOT, "data", "{d}", "raw", "group{d}_raw_feat.csv")
+NODES = os.path.join(_ROOT, "data", "{d}", "raw", "group{d}_nodes.csv")
+EDGES = os.path.join(_ROOT, "data", "{d}", "raw", "group{d}_edges_new.csv")
 
 # Twitter snowflake -> 注册时间
 def snowflake_time(uid):

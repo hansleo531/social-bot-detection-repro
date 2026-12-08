@@ -1,4 +1,4 @@
-﻿# AdaBot 复现（ICMR 2025）
+# AdaBot 复现（ICMR 2025）
 
 ## 原仓库
 <https://github.com/Bryson-Arrot/AdaBot>｜论文 DOI: 10.1145/3731715.3733268
@@ -90,6 +90,15 @@ Pre_Data/
 ---
 
 ## 三、运行方式
+
+> **路径约定**：`scripts/` 下的辅助脚本（`make_chart.py`、`make_chart_cd.py`、`parse_cd.py`）
+> 默认读取**当前工作目录**下的日志文件，因此请把它们放到 AdaBot 仓库根目录（与 `Pre_Data/` 同级）后运行。
+> 若日志在别处，用环境变量指定，无需改代码：
+>
+> ```powershell
+> $env:ADABOT_ROOT = '..\AdaBot'   # 日志与图片的输出目录
+> ```
+
 
 把本目录的 `scripts/` 内容放到原仓库根目录（与 `Pre_Data/` 同级），然后：
 

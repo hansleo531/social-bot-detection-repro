@@ -7,21 +7,21 @@
 - 数据: 仓库自带 `Pre_Data/T_22_com/`（未额外下载 TwiBot-22）
 
 ## 路径
-所有文件位于 `D:\adabot`（2026-11-17 从 C 盘迁移并重建 venv，C 盘已释放）。
+复现时的目录布局如下（本仓库中的 `results/` 即当时的输出副本）：
 
 ```
-D:\adabot\
-├── venv\                  # Python 3.10 + torch 2.8.0+cu128 + pyg 2.8.1 + pyg-lib 0.6.0
-├── repo\                  # AdaBot 源码 + Pre_Data
-├── run_com5to6.py         # 单对社区启动脚本
-├── full_run_com5to6.log   # 5 次重复完整日志
+<AdaBot 仓库根目录>\
+├── Pre_Data\              # 官方数据（T_22_com 等）
+├── AdaBot-cross-community.py
+├── run_com5to6.py         # 由上一文件复制，仅改 --coms 与 --exp_all 默认值
+├── full_run_com5to6.log   # 5 次重复完整日志（副本见本仓库 results/）
 └── RESULTS.md
 ```
 
 ## 运行命令
 ```
-cd D:\adabot
-.\venv\Scripts\python.exe -u run_com5to6.py --data_root_path .\repo\Pre_Data\T_22_com/ \
+# 在 AdaBot 仓库根目录下执行（与 Pre_Data/ 同级）
+python -u run_com5to6.py --data_root_path .\Pre_Data\T_22_com/ \
     --iterations 5000 --exp_times 5 --test_report 500
 ```
 （`run_com5to6.py` 由 `repo/AdaBot-cross-community.py` 复制，仅改两处：`--coms` 默认 `[[5,6]]`、`--exp_all` 默认 `False`）

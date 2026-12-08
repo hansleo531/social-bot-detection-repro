@@ -2,12 +2,13 @@
 """BotTrans 全目标域扫描：10 个目标域，各自用其余 9 个域作为源域"""
 import glob
 import os
+import sys
 import re
 import subprocess
 import time
 
-PY = r"D:\adabot\venv\Scripts\python.exe"
-ROOT = r"D:\botrans"
+PY = sys.executable
+ROOT = os.environ.get("BOTRANS_ROOT", ".")
 EPOCH = 50
 cs_path = os.path.join(ROOT, "sweep_summary.csv")
 

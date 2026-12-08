@@ -1,6 +1,10 @@
+import os
+# 运行目录：默认当前目录（把本脚本放到 AdaBot 仓库根目录下运行）
+# 也可用环境变量指定，例如（PowerShell）$env:ADABOT_ROOT='..\AdaBot'
+_ROOT = os.environ.get("ADABOT_ROOT", ".")
 import re
 
-path = r"D:\adabot\cross_dataset.log"
+path = os.path.join(_ROOT, "cross_dataset.log")
 with open(path, "rb") as f:
     head = f.read(4)
 enc = "utf-16" if head[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
